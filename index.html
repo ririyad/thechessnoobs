@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Our chess ratings</title>
+<title>The Chess Noobs</title>
 <meta name="description" content="Current rapid, blitz, bullet and daily ratings for our chess group.">
-<meta property="og:title" content="Our chess ratings">
+<meta property="og:title" content="The Chess Noobs">
 <meta property="og:description" content="Current rapid, blitz, bullet and daily ratings for our chess group.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
@@ -273,7 +273,7 @@ dialog input{margin-top:4px;font-weight:400}
 </form></dialog>
 
 <script>
-const GROUP_NAME = "Our chess ratings";
+const GROUP_NAME = "The Chess Noobs";
 let PLAYERS = []; /* { id, name, chesscom, lichess, color }, from the shared list in _worker.js */
 
 const MODES = ["rapid", "blitz", "bullet", "daily"];
@@ -631,9 +631,10 @@ async function loadAll() {
   }));
   ready();
   if (me !== run) return;
-  const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  $("status").textContent = ok === wanted ? "Updated at " + time
-    : ok ? "Updated " + ok + " of " + wanted + " at " + time : "Couldn't update ratings";
+  const now = new Date(), time = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    + " at " + now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+  $("status").textContent = ok === wanted ? "Updated " + time
+    : ok ? "Updated " + ok + " of " + wanted + " on " + time : "Couldn't update ratings";
   $("refresh").disabled = false;
   for (let i = 0; i < PLAYERS.length; i++) {
     if (photos[i] || !entry(i, "chesscom").data) continue;
