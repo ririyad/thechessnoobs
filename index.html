@@ -11,34 +11,16 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23FFFFFF' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23000000' d='M0 0h2v2H0zM2 2h2v2H2z'/%3E%3C/svg%3E">
 
-<script>
-/* ============ PLAYERS ============
-   Easiest: open this page with #setup at the end of the address and fill in the boxes.
-   Or type usernames between the quotes here. Leave "" if someone has no account on that site.
-   Example:  { name: "Emon", chesscom: "emon_chess", lichess: "" },
-*/
-const GROUP_NAME = "Our chess ratings";
-/* PLAYERS START */
-const PLAYERS = [
-  { name: "Emon",     chesscom: "", lichess: "" },
-  { name: "Tarikul",  chesscom: "", lichess: "" },
-  { name: "Anik",     chesscom: "", lichess: "" },
-  { name: "Mohaimin", chesscom: "", lichess: "" },
-  { name: "Rashed",   chesscom: "", lichess: "" },
-];
-/* PLAYERS END */
-</script>
-
 <style>
 :root{
   --page:#F3F3F3; --sheet:#FFFFFF; --ink:#000000; --soft:#555555; --line:#DADADA; --col:#F3F3F3; --pick:#E4E4E4;
   --draw:#A8A8A8; --warn:#B3001B; --fill:#000000; --on-fill:#FFFFFF;
-  /* One color per player, in list order. Anyone after the sixth is grey. */
-  --p0:#C8102E; --p1:#0B62D6; --p2:#F2B100; --p3:#12A3C7; --p4:#F26A0A; --p5:#F0569A; --px:#8A8A8A;
+  /* One color per player, given out as they join. They repeat after seven. */
+  --p0:#C8102E; --p1:#0B62D6; --p2:#F2B100; --p3:#12A3C7; --p4:#F26A0A; --p5:#F0569A; --p6:#8A4B1F;
 }
 @media (prefers-color-scheme:dark){:root{
   --page:#0D0D0D; --sheet:#1A1A1A; --ink:#FFFFFF; --soft:#B0B0B0; --line:#333333; --col:#242424; --pick:#3A3A3A;
-  --draw:#777777; --warn:#FF8A8A; --fill:#FFFFFF; --on-fill:#000000;
+  --p6:#A86A3A; --draw:#777777; --warn:#FF8A8A; --fill:#FFFFFF; --on-fill:#000000;
 }}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -54,8 +36,9 @@ h1,h2,#tiles b{font-family:Bodoni,"Bodoni 72",Didot,Georgia,serif;font-weight:70
 .slab{background:#000;color:#FFF;padding-bottom:14px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:13px 0 9px}
 header>div:first-child{flex:1;min-width:0}
-h1{margin:0;font-size:1.6rem;line-height:1.15}
+h1{margin:0;font-size:clamp(1.3rem,6.3vw,1.6rem);line-height:1.15}
 #status{color:#BDBDBD;font-size:.85rem;min-height:1.4em}
+#refresh:hover,#profile:hover,#back:hover{border-color:#FFF}
 #refresh{flex:none;width:44px;height:44px;border-radius:6px;border:1px solid #5A5A5A;background:none;display:grid;place-items:center}
 #refresh svg{width:20px;height:20px}
 #refresh:disabled svg{animation:spin 1s linear infinite}
@@ -113,6 +96,7 @@ tbody tr.show th{box-shadow:inset 5px 0 var(--c)}
 tbody th{text-align:left}
 .who{display:flex;align-items:center;gap:8px;padding-left:12px;min-width:0}
 .place{flex:none;width:11px;color:var(--soft);font-size:.88rem}
+.many .place{width:19px}
 .face{flex:none;width:29px;height:29px;border-radius:4px;background:var(--c);color:var(--on);display:grid;place-items:center;font:700 .9rem/1 Franklin,system-ui,sans-serif;overflow:hidden}
 .face>*{grid-area:1/1}
 .face img{width:100%;height:100%;object-fit:cover;border:3px solid var(--c);border-radius:4px}
@@ -155,40 +139,30 @@ select,input{width:100%;min-height:44px;padding:0 10px;background:var(--sheet);b
 .bars i:first-child{justify-self:end;border-radius:4px 0 0 4px}
 #note{color:var(--soft);font-size:.84rem;margin:0}
 
-#spans{background:var(--col)}
-#spans button{min-height:36px;padding:0 9px;font-size:.88rem;white-space:nowrap}
-.range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.range label{font-size:.84rem;color:var(--soft)}
-.range input{color:var(--ink);margin-top:3px}
-#progress .rows>div{display:grid;grid-template-columns:74px minmax(0,1fr) auto 46px;gap:0 8px;align-items:center;padding:7px 0}
-#progress .rows>div+div{border-top:1px solid var(--line)}
-#progress .spark{width:100%;height:24px;display:block}
-#progress .spark polyline{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-#progress .v{text-align:right;white-space:nowrap}
-#progress .d{text-align:right;font-weight:700;white-space:nowrap}
-#progress .d.down{color:var(--soft)}
-#progress small{grid-column:2/-1;color:var(--soft);font-size:.82rem}
-#progress .empty{grid-column:2/-1}
-.fine{color:var(--soft);font-size:.82rem;margin:8px 0 0}
-
-#setup{margin:12px 0;padding:16px 14px}
-#setup p{margin:4px 0 12px;color:var(--soft)}
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0;display:grid;gap:8px}
-fieldset label{font-size:.86rem;color:var(--soft);display:block}
-fieldset input{color:var(--ink);margin-top:3px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.found{font-size:.92rem;font-weight:600}
-.found.bad{color:var(--warn)}
-.found:empty{display:none}
-.acts{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
-.btn{min-height:46px;border-radius:6px;border:1px solid var(--soft);background:none;font-weight:600;padding:0 16px}
+#add{flex:none;display:flex;align-items:center;gap:5px;height:44px;padding:0 13px 0 10px;border:0;border-radius:6px;background:#FFF;color:#000;font-weight:600}
+#add svg{width:18px;height:18px}
+#empty{margin:12px 0;padding:22px 16px}
+#empty p{margin:6px 0 16px;color:var(--soft);max-width:60ch}
+.btn{min-height:46px;border-radius:6px;border:1px solid var(--soft);background:none;font-weight:600;padding:0 18px}
 .btn.main{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
 .btn:disabled{opacity:.55;cursor:default}
-.drop{justify-self:start;border:0;background:none;color:var(--warn);font-weight:600;min-height:34px;padding:0;font-size:.9rem}
+dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:8px;padding:20px 18px 18px;background:var(--sheet);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog p{margin:6px 0 14px;color:var(--soft)}
+dialog label{display:block;margin-top:12px;font-size:.88rem;font-weight:600}
+dialog input{margin-top:4px;font-weight:400}
+.err{color:var(--warn);font-weight:600;font-size:.92rem;margin-top:12px}
+.err:empty{display:none}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#people{list-style:none;margin:14px 0 0;padding:0}
+#people li{display:flex;align-items:center;gap:10px;min-height:50px;border-top:1px solid var(--line)}
+#people span{flex:1;min-width:0;overflow-wrap:anywhere}
+#people small{display:block;color:var(--soft);font-size:.84rem}
+#people button{min-height:44px;border:0;background:none;color:var(--warn);font-weight:600;padding:0 4px}
 
 /* Phone: the three detail panels share one space, switched by #views. */
 @media (max-width:859px){
-  .dash:not([data-view=ratings]) #ratings,.dash:not([data-view=results]) #results,.dash:not([data-view=progress]) #progress,.dash:not([data-view=compare]) #compare{display:none}
+  .dash[data-view=ratings] :is(#results,#compare),.dash[data-view=results] :is(#ratings,#compare),.dash[data-view=compare] :is(#ratings,#results){display:none}
 }
 @media (min-width:380px) and (max-width:859px){col.r{width:51px} col.r:last-child{width:54px}}
 @media (min-width:860px){
@@ -204,10 +178,7 @@ fieldset input{color:var(--ink);margin-top:3px}
   #views{display:none}
   #note{grid-column:1/-1}
   #table,#results{grid-column:span 7} #ratings,#compare{grid-column:span 5}
-  .dash.nores #compare,#progress{grid-column:1/-1}
-  .range{grid-template-columns:200px 200px}
-  #progress .rows>div{grid-template-columns:110px minmax(0,1fr) 130px 60px;padding:8px 0}
-  #progress small{grid-column:2/-1}
+  .dash.nores #compare{grid-column:1/-1}
   .panel{padding:16px 18px} h2{font-size:1.3rem}
   col.r{width:78px} col.r:last-child{width:82px} table{height:100%}
   thead button,td{padding-right:16px} td:last-child,thead th:last-child button{padding-right:20px}
@@ -215,9 +186,8 @@ fieldset input{color:var(--ink);margin-top:3px}
   td.on{font-size:1.1rem} td.lead:not(.on){font-size:.95rem} tbody tr{height:46px} .face{width:32px;height:32px}
   #ratings .rows>div{min-height:41px;grid-template-columns:86px minmax(0,1fr) 42px 42px}
   .track{height:24px}.track i{height:18px}.track u{height:24px}
-  fieldset{grid-template-columns:1fr 2fr auto;align-items:end} .found{grid-column:1/-1;grid-row:2}
-  .acts{display:flex;flex-wrap:wrap}
 }
+@media (max-width:374px){#add span{display:none} #add{padding:0 13px}}
 @media (max-width:349px){.place+.face{display:none} .who{gap:5px;padding-left:9px} col.r{width:45px} #tiles{gap:5px} #tiles button{padding:8px 6px} #tiles b{font-size:1.4rem} #tiles span{font-size:.78rem} #profile,#back{padding:0 8px;font-size:.82rem} #who{gap:6px} #whose{font-size:1rem}}
 </style>
 <style>
@@ -231,6 +201,7 @@ fieldset input{color:var(--ink);margin-top:3px}
   <header>
     <div><h1 id="title"></h1><div id="status" role="status"></div></div>
     <div class="seg" id="sites" role="group" aria-label="Chess site" hidden></div>
+    <button type="button" id="add" aria-label="Add a player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
     <button id="refresh" aria-label="Refresh ratings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button>
   </header>
   <div id="now">
@@ -245,18 +216,7 @@ fieldset input{color:var(--ink);margin-top:3px}
 
 <div class="wrap">
 
-  <form class="panel" id="setup" autocomplete="off" hidden>
-    <h2>Set up players</h2>
-    <p>Type each username, or paste the profile link. Check them, then download the finished page.</p>
-    <div id="rows"></div>
-    <div class="acts">
-      <button class="btn" type="button" id="add">Add a player</button>
-      <button class="btn" type="button" id="reuse">Copy players from an earlier file</button>
-      <input type="file" id="old" accept=".html,text/html" hidden>
-      <button class="btn" type="submit" id="check">Check usernames</button>
-      <button class="btn main" type="button" id="save">Download finished page</button>
-    </div>
-  </form>
+  <section class="panel" id="empty" hidden><h2 id="empty-title"></h2><p id="empty-text"></p><button type="button" class="btn main" id="empty-add">Add a player</button></section>
 
   <main class="dash" id="dash" data-view="ratings">
     <section class="panel" id="table"><h2 class="sr">Standings</h2><table id="all"></table></section>
@@ -266,17 +226,32 @@ fieldset input{color:var(--ink);margin-top:3px}
     <section class="panel" id="compare"><div class="top"><h2>Compare two players</h2></div>
       <div class="pick"><label><span class="sr">First player</span><select id="p1"></select></label><label><span class="sr">Second player</span><select id="p2"></select></label></div>
       <div id="duel"></div></section>
-    <section class="panel" id="progress"><div class="top"><h2 id="h-progress"></h2><div class="seg" id="spans" role="group" aria-label="Time span"></div></div>
-      <div class="range"><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label></div>
-      <div class="rows" id="r-progress" aria-live="polite"></div>
-      <p class="fine" id="n-progress"></p></section>
     <p id="note"></p>
   </main>
 </div>
 
+<dialog id="join" aria-labelledby="join-title"><form method="dialog" id="join-form" autocomplete="off">
+  <h2 id="join-title">Add a player</h2>
+  <p>Everyone who opens this page will see them. Already listed? Enter the same username to update your details.</p>
+  <label>Name<input name="name" maxlength="24" required autocapitalize="words"></label>
+  <label>Chess.com username<input name="chesscom" autocapitalize="none" spellcheck="false"></label>
+  <label>Lichess username (optional)<input name="lichess" autocapitalize="none" spellcheck="false"></label>
+  <label>Group passcode<input name="passcode" type="password" required autocomplete="off"></label>
+  <div class="err" role="alert"></div>
+  <div class="acts"><button class="btn" type="button" data-close>Cancel</button><button class="btn main" type="submit">Add player</button></div>
+</form></dialog>
+
+<dialog id="manage" aria-labelledby="manage-title"><form method="dialog" id="manage-form" autocomplete="off">
+  <h2 id="manage-title">Remove players</h2>
+  <label>Admin passcode<input name="passcode" type="password" autocomplete="off"></label>
+  <ul id="people"></ul>
+  <div class="err" role="alert"></div>
+  <div class="acts"><button class="btn main" type="button" data-close>Done</button></div>
+</form></dialog>
+
 <script>
-/* A clean copy of this page, taken before anything is drawn. The setup form fills it in for download. */
-const SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const GROUP_NAME = "Our chess ratings";
+let PLAYERS = []; /* { id, name, chesscom, lichess, color }, from the shared list in _worker.js */
 
 const MODES = ["rapid", "blitz", "bullet", "daily"];
 const cap = m => m[0].toUpperCase() + m.slice(1);
@@ -325,69 +300,19 @@ async function getJSON(url) {
   } finally { clearTimeout(t); }
 }
 
-/* ---------- Progress over a date range ----------
-   Each site gives back { points: [{t, r}], start, win, draw, loss } for one player and time control:
-   points are ratings inside the range, start is the last rating before it (or null). */
-const pad = n => String(n).padStart(2, "0");
-const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-const dayStart = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
-const DRAWS = ["agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient"];
-let fetched = {};
-/* Each address is asked for once; a failed ask is forgotten so the next try goes out again. */
-const once = url => fetched[url] || (fetched[url] = getJSON(url).catch(e => { delete fetched[url]; throw e; }));
-
-const PROGRESS = {
-  async chesscom(u, m, from, to) {
-    const base = "https://api.chess.com/pub/player/" + encodeURIComponent(u.toLowerCase()) + "/games/";
-    const months = ((await once(base + "archives")).archives || []).map(a => a.slice(-7));
-    const t0 = dayStart(from), t1 = dayStart(to) + 864e5;
-    /* Archives go by UTC month, so a local day near a month's edge can sit in the month next to it. */
-    const month = t => { const d = new Date(t); return d.getUTCFullYear() + "/" + pad(d.getUTCMonth() + 1); };
-    const lo = month(t0 - 864e5), hi = month(t1 + 864e5);
-    const games = async mo => ((await once(base + mo)).games || []).flatMap(g => {
-      if (g.time_class !== m || g.rules !== "chess" || !g.rated) return [];
-      const me = (g.white.username || "").toLowerCase() === u.toLowerCase() ? g.white : g.black;
-      return [{ t: g.end_time * 1000, r: me.rating, res: me.result }];
-    });
-    let all = [];
-    for (const mo of months.filter(x => x >= lo && x <= hi)) all = all.concat(await games(mo));
-    all.sort((a, b) => a.t - b.t);
-    const points = all.filter(g => g.t >= t0 && g.t < t1);
-    let before = all.filter(g => g.t < t0).pop();
-    /* No game just before the range: look back a few more months for the rating they started at. */
-    for (const mo of months.filter(x => x < lo).reverse().slice(0, 6)) {
-      if (before) break;
-      before = (await games(mo)).sort((a, b) => a.t - b.t).pop();
-    }
-    const count = test => points.filter(g => test(g.res)).length;
-    return { points, start: before ? before.r : null,
-      win: count(r => r === "win"), draw: count(r => DRAWS.includes(r)), loss: count(r => r !== "win" && !DRAWS.includes(r)) };
-  },
-  async lichess(u, m, from, to) {
-    const name = { rapid: "Rapid", blitz: "Blitz", bullet: "Bullet", daily: "Correspondence" }[m];
-    const perf = (await once("https://lichess.org/api/user/" + encodeURIComponent(u) + "/rating-history")).find(h => h.name === name);
-    /* One point per day played, with that day's closing rating. Months count from 0. */
-    const all = ((perf || {}).points || []).map(([y, mo, d, r]) => ({ day: y + "-" + pad(mo + 1) + "-" + pad(d), t: new Date(y, mo, d, 12).getTime(), r }));
-    const before = all.filter(p => p.day < from).pop();
-    return { points: all.filter(p => p.day >= from && p.day <= to), start: before ? before.r : null };
-  }
-};
-
 /* Last good ratings stay on this device, shown if a site can't be reached. */
 const key = (s, u) => "ratings2:" + s + ":" + u.toLowerCase();
 const remember = (s, u, v) => { try { localStorage.setItem(key(s, u), JSON.stringify(v)); } catch {} };
 const recall = (s, u) => { try { return JSON.parse(localStorage.getItem(key(s, u))); } catch { return null; } };
 
 /* Each player keeps one color everywhere: badge, bars and comparison. */
-const color = i => i < 6 ? "var(--p" + i + ")" : "var(--px)";
-const paint = (node, i) => { node.style.setProperty("--c", color(i)); node.style.setProperty("--on", i < 2 ? "#FFF" : "#000"); return node; };
+const color = i => "var(--p" + (PLAYERS[i] ? PLAYERS[i].color : 0) + ")";
+const paint = (node, i) => { node.style.setProperty("--c", color(i)); node.style.setProperty("--on", [0, 1, 6].includes((PLAYERS[i] || {}).color) ? "#FFF" : "#000"); return node; };
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
 let state = {}, photos = {}, mode = "rapid", view = "ratings", pinned = null, hovered = null, site, sites, run = 0;
-/* Progress: the range shown, which preset made it, and one result per player for the current site, mode and range. */
-let span = "30", range = {}, prog = { key: null, rows: {} }, ratingsLoaded = Promise.resolve();
 
 const entry = (i, s = site) => (state[s] || {})[i] || {};
 const stat = (i, m) => (entry(i).data || {})[m];
@@ -437,6 +362,7 @@ function drawTable(order, best) {
         return el("td", { className: (m === mode ? "on " : "") + (v !== null && v === best[m] ? "lead" : ""), textContent: v ?? (loading ? "…" : "–") }); }));
     row.dataset.i = i; return paint(row, i);
   });
+  $("all").classList.toggle("many", PLAYERS.length > 9);
   $("all").replaceChildren(cols, el("thead", {}, head), el("tbody", {}, ...rows));
 }
 
@@ -498,67 +424,6 @@ function drawResults(order) {
   }));
 }
 
-const SPANS = [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["year", "This year"]];
-function setSpan(s) {
-  const end = new Date(), start = new Date();
-  if (s === "year") start.setMonth(0, 1); else start.setDate(start.getDate() - (+s - 1));
-  span = s; range = { from: ymd(start), to: ymd(end) };
-}
-const progKey = () => [site, mode, range.from, range.to].join("|");
-
-async function loadProgress() {
-  const key = progKey(), from = range.from, to = range.to, m = mode, s = site;
-  prog = { key, rows: {} }; drawProgress();
-  await ratingsLoaded; /* Chess.com asks for one request at a time, so wait for the ratings to finish. */
-  for (let i = 0; i < PLAYERS.length; i++) {
-    if (prog.key !== key) return;
-    const u = PLAYERS[i][s];
-    if (!u || entry(i, s).error === "missing") continue;
-    let row;
-    try { row = { data: await PROGRESS[s](u, m, from, to) }; }
-    catch (e) { row = { error: e.message === "missing" ? "Username not found" : "Couldn't load" }; }
-    if (prog.key !== key) return;
-    prog.rows[i] = row; drawProgress();
-  }
-}
-
-function spark(d, i) {
-  const t0 = dayStart(range.from), t1 = dayStart(range.to) + 864e5;
-  const pts = (d.start === null ? [] : [{ t: t0, r: d.start }]).concat(d.points);
-  const rs = pts.map(p => p.r), lo = Math.min(...rs), hi = Math.max(...rs);
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), line = document.createElementNS(svg.namespaceURI, "polyline");
-  svg.setAttribute("viewBox", "0 0 100 24"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("class", "spark"); svg.setAttribute("aria-hidden", "true");
-  line.setAttribute("points", (pts.length === 1 ? [pts[0], { t: t1, r: pts[0].r }] : pts)
-    .map(p => ((p.t - t0) / (t1 - t0) * 100).toFixed(2) + "," + (21 - (hi > lo ? (p.r - lo) / (hi - lo) * 18 : 9)).toFixed(2)).join(" "));
-  svg.append(line); paint(svg, i); return svg;
-}
-
-function drawProgress() {
-  $("h-progress").textContent = cap(mode) + " progress";
-  segment($("spans"), SPANS, span, setSpan);
-  $("from").value = range.from; $("to").value = range.to; $("from").max = $("to").max = ymd(new Date());
-  const rows = prog.rows, change = i => { const d = (rows[i] || {}).data; return d && d.points.length ? d.points.at(-1).r - (d.start ?? d.points[0].r) : null; };
-  const order = PLAYERS.map((_, i) => i).sort((a, b) => (change(b) ?? -1e9) - (change(a) ?? -1e9));
-  $("r-progress").replaceChildren(...order.map(i => {
-    const p = PLAYERS[i], row = el("div", {}, el("b", { textContent: p.name })), r = rows[i];
-    const gone = !p[site] ? "No username yet" : entry(i).error === "missing" ? "Username not found" : "";
-    if (gone) return row.append(el("span", { className: "empty", textContent: gone })), row;
-    if (!r) return row.append(el("span", { className: "empty", textContent: "Loading…" })), row;
-    if (r.error) return row.append(el("span", { className: "empty", textContent: r.error })), row;
-    const d = r.data;
-    if (!d.points.length) return row.append(el("span", { className: "empty", textContent: "No rated " + mode + " games in these dates" + (d.start ? ", rating " + d.start : "") })), row;
-    const end = d.points.at(-1).r, first = d.start ?? d.points[0].r, diff = end - first;
-    row.append(spark(d, i), el("span", { className: "v", textContent: first + " → " + end }),
-      el("span", { className: "d" + (diff < 0 ? " down" : ""), textContent: diff > 0 ? "+" + diff : diff < 0 ? "−" + -diff : "±0" }));
-    const n = d.points.length;
-    row.append(el("small", { textContent: d.win === undefined ? "Played on " + n + (n === 1 ? " day" : " days")
-      : n + (n === 1 ? " game: " : " games: ") + d.win + " won, " + d.draw + " drawn, " + d.loss + " lost" }));
-    return row;
-  }));
-  $("n-progress").textContent = "Rated games only. The first number is the rating going into these dates. "
-    + (site === "chesscom" ? "Chess960 and other variants are left out." : "Lichess keeps one rating per day, so wins and losses aren't counted here.");
-}
-
 function render() {
   const order = PLAYERS.map((_, i) => i).sort((a, b) => (rating(b, mode) ?? -1) - (rating(a, mode) ?? -1));
   const best = Object.fromEntries(MODES.map(m => [m, Math.max(...PLAYERS.map((_, i) => rating(i, m) ?? -1))]));
@@ -567,17 +432,16 @@ function render() {
   segment($("sites"), sites.map(s => [s, SITES[s].label]), site, s => site = s);
 
   const hasResults = site === "chesscom"; /* Lichess doesn't give wins and losses per time control here. */
-  const views = [["ratings", "Ratings"], ["results", "Results"], ["progress", "Progress"], ["compare", "Compare"]].filter(v => hasResults || v[0] !== "results");
+  const views = [["ratings", "Ratings"], ["results", "Results"], ["compare", "Compare"]].filter(v => hasResults || v[0] !== "results");
   if (!hasResults && view === "results") view = "ratings";
   segment($("views"), views, view, v => view = v);
   $("dash").dataset.view = view; $("dash").classList.toggle("nores", !hasResults); $("results").hidden = !hasResults;
 
-  drawTable(order, best); drawTop(); drawRatings(order); drawResults(order); drawProgress();
-  /* Fetch progress only once the panel is on screen: always on a wide screen, on a phone once it's picked. */
-  if (prog.key !== progKey() && $("progress").offsetParent) loadProgress();
+  drawTable(order, best); drawTop(); drawRatings(order); drawResults(order);
 
   const a = +$("p1").value, b = +$("p2").value;
-  paint($("p1"), a); paint($("p2"), b);
+  const clash = a !== b && color(a) === color(b), tint = (node, who) => { paint(node, who); if (clash && who === b) node.style.setProperty("--c", "var(--ink)"); return node; };
+  tint($("p1"), a); tint($("p2"), b);
   $("duel").replaceChildren(...MODES.map(m => {
     const x = rating(a, m), y = rating(b, m), both = x !== null && y !== null, max = Math.max(x || 0, y || 0) || 1;
     const side = (v, o, left) => {
@@ -585,7 +449,7 @@ function render() {
       if (both && v > o) n[left ? "append" : "prepend"](el("em", { textContent: "+" + (v - o) }));
       return n;
     };
-    const bar = (v, who) => { const i = paint(el("i"), who); i.style.width = (v || 0) / max * 100 + "%"; return i; };
+    const bar = (v, who) => { const i = tint(el("i"), who); i.style.width = (v || 0) / max * 100 + "%"; return i; };
     const bars = el("div", { className: "bars" }, bar(x, a), bar(y, b)); bars.setAttribute("aria-hidden", "true");
     return el("div", {}, el("div", { className: "pair" }, side(x, y, true), el("span", { textContent: cap(m) }), side(y, x, false)), bars);
   }));
@@ -599,6 +463,8 @@ function applyPlayers() {
   sites = Object.keys(SITES).filter(s => PLAYERS.some(p => p[s]));
   if (!sites.length) sites = ["chesscom"];
   if (!sites.includes(site)) site = sites[0];
+  /* Show the last ratings this device saw straight away, then update them. */
+  for (const s of sites) PLAYERS.forEach((p, i) => { const old = p[s] && recall(s, p[s]); if (old) (state[s] = state[s] || {})[i] = { data: old }; });
   ["p1", "p2"].forEach((id, n) => {
     const old = $(id).value;
     $(id).replaceChildren(...PLAYERS.map((p, i) => el("option", { value: i, textContent: p.name })));
@@ -609,8 +475,6 @@ function applyPlayers() {
 async function loadAll() {
   const me = ++run;
   $("refresh").disabled = true; $("status").textContent = "Updating ratings";
-  let ready; ratingsLoaded = new Promise(r => ready = r);
-  fetched = {}; prog = { key: null, rows: {} };
   render();
   let wanted = 0, ok = 0;
   /* Sites load side by side. Players load one at a time, which the Chess.com API asks for. */
@@ -623,14 +487,13 @@ async function loadAll() {
       let result;
       try { const data = await SITES[s].load(u); result = { data }; remember(s, u, data); ok++; }
       catch (e) { const gone = e.message === "missing"; result = { error: gone ? "missing" : "failed", data: gone ? null : recall(s, u) }; }
-      if (me !== run) return ready();
+      if (me !== run) return;
       state[s][i] = result; render();
     }
   }));
-  ready();
   if (me !== run) return;
   const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  $("status").textContent = !wanted ? "Usernames not added yet" : ok === wanted ? "Updated at " + time
+  $("status").textContent = ok === wanted ? "Updated at " + time
     : ok ? "Updated " + ok + " of " + wanted + " at " + time : "Couldn't update ratings";
   $("refresh").disabled = false;
   for (let i = 0; i < PLAYERS.length; i++) {
@@ -639,89 +502,93 @@ async function loadAll() {
   }
 }
 
-/* ---------- Setup form ---------- */
+/* ---------- The shared player list ---------- */
+const LIST = "players1";
+
+async function api(method, body) {
+  let r, d;
+  try { r = await fetch("/api/players", { method, headers: body && { "content-type": "application/json" }, body: body && JSON.stringify(body) }); d = await r.json(); }
+  catch { throw new Error("Couldn't reach the player list. Check your connection and try again."); }
+  if (!r.ok) throw new Error(d.error || "Something went wrong. Try again.");
+  return d;
+}
+
+/* Puts a list on the page. Returns false if it is the list already showing. */
+function useList(players) {
+  const now = JSON.stringify(players);
+  try { localStorage.setItem(LIST, now); } catch {}
+  if (now === JSON.stringify(PLAYERS)) return false;
+  PLAYERS = players; applyPlayers(); return true;
+}
+
+function show(problem) {
+  const none = !PLAYERS.length;
+  $("empty").hidden = !none; $("dash").hidden = $("now").hidden = none;
+  if (!none) return;
+  $("empty-title").textContent = problem ? "The player list didn\u2019t load" : "No players yet";
+  $("empty-text").textContent = problem || "Add the first player with their Chess.com or Lichess username and the group passcode.";
+  $("empty-add").hidden = !!problem; $("status").textContent = ""; $("refresh").disabled = false;
+}
+
+async function refresh() {
+  $("refresh").disabled = true; $("status").textContent = "Updating ratings";
+  if (PLAYERS.length) render();
+  let problem = "";
+  try { useList((await api("GET")).players); } catch (e) { problem = e.message; }
+  show(problem);
+  if (PLAYERS.length) await loadAll();
+}
+
+/* ---------- Add and remove ---------- */
 const tidy = v => v.trim().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop().replace(/^@/, "");
+const join = $("join-form"), manage = $("manage-form");
+const say = (form, text) => form.querySelector(".err").textContent = text;
 
-function addRow(p = { name: "", chesscom: "", lichess: "" }) {
-  const box = (k, text) => el("label", {}, text, el("input", { name: k, value: p[k], autocapitalize: k === "name" ? "words" : "none", spellcheck: false, autocomplete: "off" }));
-  const row = el("fieldset", {}, box("name", "Name"), el("div", { className: "two" }, box("chesscom", "Chess.com username"), box("lichess", "Lichess (optional)")),
-    el("div", { className: "found" }), el("button", { type: "button", className: "drop", textContent: "Remove", onclick: () => row.remove() }));
-  row.prepend(el("legend", { className: "sr", textContent: p.name || "New player" }));
-  $("rows").append(row); return row;
-}
+function openJoin() { say(join, ""); $("join").showModal(); join.name.focus(); }
 
-function readForm() {
-  const rows = [...$("rows").children], list = [];
-  for (const r of rows) {
-    const p = {};
-    for (const x of r.querySelectorAll("input")) p[x.name] = x.value = x.name === "name" ? x.value.trim() : tidy(x.value);
-    if (!p.name) p.name = p.chesscom || p.lichess;
-    r.querySelector(".found").textContent = "";
-    if (p.name) list.push([p, r]);
-  }
-  return list;
-}
-
-async function check() {
-  const list = readForm();
-  if (!list.length) return false;
-  PLAYERS.splice(0, PLAYERS.length, ...list.map(x => x[0]));
-  applyPlayers(); $("dash").hidden = $("now").hidden = $("refresh").hidden = !PLAYERS.some(p => p.chesscom || p.lichess);
-  $("check").disabled = true; $("check").textContent = "Checking";
-  await loadAll();
-  $("check").disabled = false; $("check").textContent = "Check usernames";
-  list.forEach(([p, r], i) => {
-    const out = r.querySelector(".found"), lines = [];
-    let bad = false;
-    for (const s in SITES) {
-      if (!p[s]) continue;
-      const e = entry(i, s);
-      if (e.error) { bad = true; lines.push(e.error === "missing" ? SITES[s].label + " has no player called " + p[s] : "Couldn't reach " + SITES[s].label); }
-      else lines.push("Found on " + SITES[s].label);
+join.onsubmit = async e => {
+  e.preventDefault();
+  const f = join.elements, send = join.querySelector("[type=submit]");
+  const p = { name: f.name.value.trim(), chesscom: tidy(f.chesscom.value), lichess: tidy(f.lichess.value), passcode: f.passcode.value };
+  f.chesscom.value = p.chesscom; f.lichess.value = p.lichess;
+  if (!p.chesscom && !p.lichess) { say(join, "Enter a Chess.com or Lichess username."); f.chesscom.focus(); return; }
+  say(join, ""); send.disabled = true; send.textContent = "Checking";
+  try {
+    /* Make sure each account is real before it goes on everyone's page. */
+    for (const s in SITES) if (p[s]) {
+      try { remember(s, p[s], await SITES[s].load(p[s])); }
+      catch (x) { f[s].focus(); throw new Error(x.message === "missing" ? SITES[s].label + " has no player called " + p[s] + ". Check the spelling." : "Couldn't reach " + SITES[s].label + " to check that username. Try again."); }
     }
-    out.className = "found" + (bad ? " bad" : ""); out.textContent = lines.join(". ");
-  });
-  return true;
-}
+    const d = await api("POST", p);
+    useList(d.players); show("");
+    pinned = PLAYERS.findIndex(x => x.id === d.id);
+    if (pinned < 0) pinned = null;
+    join.reset(); $("join").close(); scrollTo({ top: 0 }); loadAll();
+  } catch (x) { say(join, x.message); }
+  send.disabled = false; send.textContent = "Add player";
+};
 
-function download() {
-  const list = readForm().map(x => x[0]);
-  if (!list.length) return;
-  const q = v => JSON.stringify(v).replace(/</g, "\\u003c");
-  const block = "/* PLAYERS START */\nconst PLAYERS = [\n" + list.map(p => "  { name: " + q(p.name) + ", chesscom: " + q(p.chesscom) + ", lichess: " + q(p.lichess) + " },").join("\n") + "\n];\n/* PLAYERS END */";
-  const html = SOURCE.replace(/\/\* PLAYERS START \*\/[\s\S]*?\/\* PLAYERS END \*\//, () => block);
-  const link = el("a", { href: URL.createObjectURL(new Blob([html], { type: "text/html" })), download: "index.html" });
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+function drawPeople() {
+  $("people").replaceChildren(...PLAYERS.map(p => el("li", {},
+    el("span", {}, p.name, el("small", { textContent: [p.chesscom, p.lichess && p.lichess + " on Lichess"].filter(Boolean).join(", ") })),
+    el("button", { type: "button", textContent: "Remove", onclick: async e => {
+      const b = e.target;
+      if (b.textContent === "Remove") { b.textContent = "Tap again to remove"; setTimeout(() => b.textContent = "Remove", 4000); return; }
+      say(manage, ""); b.disabled = true;
+      try { useList((await api("DELETE", { id: p.id, passcode: manage.passcode.value })).players); show(""); drawPeople(); if (PLAYERS.length) loadAll(); }
+      catch (x) { say(manage, x.message); b.disabled = false; b.textContent = "Remove"; }
+    } }))));
 }
-
-/* Reads the player list out of a page made earlier with this form. */
-async function reuse(file) {
-  const text = await file.text(), str = '("(?:[^"\\\\]|\\\\.)*")', found = [];
-  const block = (text.match(/const PLAYERS = \[[\s\S]*?\n\];/) || [""])[0];
-  for (const m of block.matchAll(new RegExp("name:\\s*" + str + ",\\s*chesscom:\\s*" + str + ",\\s*lichess:\\s*" + str, "g")))
-    found.push({ name: JSON.parse(m[1]), chesscom: JSON.parse(m[2]), lichess: JSON.parse(m[3]) });
-  if (!found.length) { $("reuse").textContent = "No players in that file. Choose another"; return; }
-  $("reuse").textContent = "Copy players from an earlier file";
-  $("rows").replaceChildren(); found.forEach(p => addRow(p)); check();
-}
-
-function showSetup() {
-  const none = !PLAYERS.some(p => p.chesscom || p.lichess), need = none || location.hash === "#setup";
-  if (need && $("setup").hidden) { $("rows").replaceChildren(); PLAYERS.forEach(p => addRow(p)); }
-  $("setup").hidden = !need; $("dash").hidden = $("now").hidden = none; $("refresh").hidden = none;
-}
+/* Open the page with #manage at the end of the address to remove players. */
+function route() { if (location.hash === "#manage" && !$("manage").open) { drawPeople(); say(manage, ""); $("manage").showModal(); } }
+$("manage").onclose = () => { manage.reset(); history.replaceState(null, "", location.pathname); };
+manage.onsubmit = e => e.preventDefault();
 
 document.title = $("title").textContent = GROUP_NAME;
 $("p1").onchange = $("p2").onchange = render;
-$("refresh").onclick = loadAll;
-$("from").onchange = $("to").onchange = () => {
-  let { value: a } = $("from"), { value: b } = $("to");
-  if (!a || !b) return;
-  if (a > b) [a, b] = [b, a];
-  range = { from: a, to: b }; span = null; render();
-};
-setSpan(span);
+$("refresh").onclick = refresh;
+$("add").onclick = $("empty-add").onclick = openJoin;
+for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => b.closest("dialog").close();
 const rowAt = e => { const tr = e.target.closest("tbody tr"); return tr ? +tr.dataset.i : null; };
 const hover = i => { if (i !== hovered) { hovered = i; drawTop(); } };
 /* Hover is for a mouse only. A finger goes straight to the tap below. */
@@ -734,15 +601,10 @@ $("all").onclick = e => {
   if ($("who").getBoundingClientRect().top < 0) $("who").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 };
 $("back").onclick = () => { const i = pinned; pinned = null; drawTop(); $("all").querySelector('tr[data-i="' + i + '"] button').focus({ preventScroll: true }); };
-$("add").onclick = () => addRow().querySelector("input").focus();
-$("reuse").onclick = () => $("old").click();
-$("old").onchange = e => { if (e.target.files[0]) reuse(e.target.files[0]); e.target.value = ""; };
-$("setup").onsubmit = e => { e.preventDefault(); check(); };
-$("save").onclick = download;
-addEventListener("hashchange", showSetup);
-applyPlayers();
-showSetup();
-loadAll();
+addEventListener("hashchange", route);
+try { PLAYERS = JSON.parse(localStorage.getItem(LIST)) || []; } catch {}
+applyPlayers(); show(""); $("empty").hidden = true;
+refresh().then(route);
 </script>
 </body>
 </html>
