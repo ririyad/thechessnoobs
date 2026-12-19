@@ -11,34 +11,16 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23FFFFFF' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23000000' d='M0 0h2v2H0zM2 2h2v2H2z'/%3E%3C/svg%3E">
 
-<script>
-/* ============ PLAYERS ============
-   Easiest: open this page with #setup at the end of the address and fill in the boxes.
-   Or type usernames between the quotes here. Leave "" if someone has no account on that site.
-   Example:  { name: "Emon", chesscom: "emon_chess", lichess: "" },
-*/
-const GROUP_NAME = "Our chess ratings";
-/* PLAYERS START */
-const PLAYERS = [
-  { name: "Emon",     chesscom: "", lichess: "" },
-  { name: "Tarikul",  chesscom: "", lichess: "" },
-  { name: "Anik",     chesscom: "", lichess: "" },
-  { name: "Mohaimin", chesscom: "", lichess: "" },
-  { name: "Rashed",   chesscom: "", lichess: "" },
-];
-/* PLAYERS END */
-</script>
-
 <style>
 :root{
   --page:#F3F3F3; --sheet:#FFFFFF; --ink:#000000; --soft:#555555; --line:#DADADA; --col:#F3F3F3; --pick:#E4E4E4;
   --draw:#A8A8A8; --warn:#B3001B; --fill:#000000; --on-fill:#FFFFFF;
-  /* One color per player, in list order. Anyone after the sixth is grey. */
-  --p0:#C8102E; --p1:#0B62D6; --p2:#F2B100; --p3:#12A3C7; --p4:#F26A0A; --p5:#F0569A; --px:#8A8A8A;
+  /* One color per player, given out as they join. They repeat after seven. */
+  --p0:#C8102E; --p1:#0B62D6; --p2:#F2B100; --p3:#12A3C7; --p4:#F26A0A; --p5:#F0569A; --p6:#8A4B1F;
 }
 @media (prefers-color-scheme:dark){:root{
   --page:#0D0D0D; --sheet:#1A1A1A; --ink:#FFFFFF; --soft:#B0B0B0; --line:#333333; --col:#242424; --pick:#3A3A3A;
-  --draw:#777777; --warn:#FF8A8A; --fill:#FFFFFF; --on-fill:#000000;
+  --p6:#A86A3A; --draw:#777777; --warn:#FF8A8A; --fill:#FFFFFF; --on-fill:#000000;
 }}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -54,8 +36,9 @@ h1,h2,#tiles b{font-family:Bodoni,"Bodoni 72",Didot,Georgia,serif;font-weight:70
 .slab{background:#000;color:#FFF;padding-bottom:14px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:13px 0 9px}
 header>div:first-child{flex:1;min-width:0}
-h1{margin:0;font-size:1.6rem;line-height:1.15}
+h1{margin:0;font-size:clamp(1.3rem,6.3vw,1.6rem);line-height:1.15}
 #status{color:#BDBDBD;font-size:.85rem;min-height:1.4em}
+#refresh:hover,#profile:hover,#back:hover{border-color:#FFF}
 #refresh{flex:none;width:44px;height:44px;border-radius:6px;border:1px solid #5A5A5A;background:none;display:grid;place-items:center}
 #refresh svg{width:20px;height:20px}
 #refresh:disabled svg{animation:spin 1s linear infinite}
@@ -113,6 +96,7 @@ tbody tr.show th{box-shadow:inset 5px 0 var(--c)}
 tbody th{text-align:left}
 .who{display:flex;align-items:center;gap:8px;padding-left:12px;min-width:0}
 .place{flex:none;width:11px;color:var(--soft);font-size:.88rem}
+.many .place{width:19px}
 .face{flex:none;width:29px;height:29px;border-radius:4px;background:var(--c);color:var(--on);display:grid;place-items:center;font:700 .9rem/1 Franklin,system-ui,sans-serif;overflow:hidden}
 .face>*{grid-area:1/1}
 .face img{width:100%;height:100%;object-fit:cover;border:3px solid var(--c);border-radius:4px}
@@ -171,20 +155,26 @@ select,input{width:100%;min-height:44px;padding:0 10px;background:var(--sheet);b
 #progress .empty{grid-column:2/-1}
 .fine{color:var(--soft);font-size:.82rem;margin:8px 0 0}
 
-#setup{margin:12px 0;padding:16px 14px}
-#setup p{margin:4px 0 12px;color:var(--soft)}
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0;display:grid;gap:8px}
-fieldset label{font-size:.86rem;color:var(--soft);display:block}
-fieldset input{color:var(--ink);margin-top:3px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.found{font-size:.92rem;font-weight:600}
-.found.bad{color:var(--warn)}
-.found:empty{display:none}
-.acts{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
-.btn{min-height:46px;border-radius:6px;border:1px solid var(--soft);background:none;font-weight:600;padding:0 16px}
+#add{flex:none;display:flex;align-items:center;gap:5px;height:44px;padding:0 13px 0 10px;border:0;border-radius:6px;background:#FFF;color:#000;font-weight:600}
+#add svg{width:18px;height:18px}
+#empty{margin:12px 0;padding:22px 16px}
+#empty p{margin:6px 0 16px;color:var(--soft);max-width:60ch}
+.btn{min-height:46px;border-radius:6px;border:1px solid var(--soft);background:none;font-weight:600;padding:0 18px}
 .btn.main{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
 .btn:disabled{opacity:.55;cursor:default}
-.drop{justify-self:start;border:0;background:none;color:var(--warn);font-weight:600;min-height:34px;padding:0;font-size:.9rem}
+dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:8px;padding:20px 18px 18px;background:var(--sheet);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog p{margin:6px 0 14px;color:var(--soft)}
+dialog label{display:block;margin-top:12px;font-size:.88rem;font-weight:600}
+dialog input{margin-top:4px;font-weight:400}
+.err{color:var(--warn);font-weight:600;font-size:.92rem;margin-top:12px}
+.err:empty{display:none}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#people{list-style:none;margin:14px 0 0;padding:0}
+#people li{display:flex;align-items:center;gap:10px;min-height:50px;border-top:1px solid var(--line)}
+#people span{flex:1;min-width:0;overflow-wrap:anywhere}
+#people small{display:block;color:var(--soft);font-size:.84rem}
+#people button{min-height:44px;border:0;background:none;color:var(--warn);font-weight:600;padding:0 4px}
 
 /* Phone: the three detail panels share one space, switched by #views. */
 @media (max-width:859px){
@@ -215,9 +205,8 @@ fieldset input{color:var(--ink);margin-top:3px}
   td.on{font-size:1.1rem} td.lead:not(.on){font-size:.95rem} tbody tr{height:46px} .face{width:32px;height:32px}
   #ratings .rows>div{min-height:41px;grid-template-columns:86px minmax(0,1fr) 42px 42px}
   .track{height:24px}.track i{height:18px}.track u{height:24px}
-  fieldset{grid-template-columns:1fr 2fr auto;align-items:end} .found{grid-column:1/-1;grid-row:2}
-  .acts{display:flex;flex-wrap:wrap}
 }
+@media (max-width:374px){#add span{display:none} #add{padding:0 13px}}
 @media (max-width:349px){.place+.face{display:none} .who{gap:5px;padding-left:9px} col.r{width:45px} #tiles{gap:5px} #tiles button{padding:8px 6px} #tiles b{font-size:1.4rem} #tiles span{font-size:.78rem} #profile,#back{padding:0 8px;font-size:.82rem} #who{gap:6px} #whose{font-size:1rem}}
 </style>
 <style>
@@ -231,6 +220,7 @@ fieldset input{color:var(--ink);margin-top:3px}
   <header>
     <div><h1 id="title"></h1><div id="status" role="status"></div></div>
     <div class="seg" id="sites" role="group" aria-label="Chess site" hidden></div>
+    <button type="button" id="add" aria-label="Add a player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
     <button id="refresh" aria-label="Refresh ratings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button>
   </header>
   <div id="now">
@@ -245,18 +235,7 @@ fieldset input{color:var(--ink);margin-top:3px}
 
 <div class="wrap">
 
-  <form class="panel" id="setup" autocomplete="off" hidden>
-    <h2>Set up players</h2>
-    <p>Type each username, or paste the profile link. Check them, then download the finished page.</p>
-    <div id="rows"></div>
-    <div class="acts">
-      <button class="btn" type="button" id="add">Add a player</button>
-      <button class="btn" type="button" id="reuse">Copy players from an earlier file</button>
-      <input type="file" id="old" accept=".html,text/html" hidden>
-      <button class="btn" type="submit" id="check">Check usernames</button>
-      <button class="btn main" type="button" id="save">Download finished page</button>
-    </div>
-  </form>
+  <section class="panel" id="empty" hidden><h2 id="empty-title"></h2><p id="empty-text"></p><button type="button" class="btn main" id="empty-add">Add a player</button></section>
 
   <main class="dash" id="dash" data-view="ratings">
     <section class="panel" id="table"><h2 class="sr">Standings</h2><table id="all"></table></section>
@@ -274,9 +253,28 @@ fieldset input{color:var(--ink);margin-top:3px}
   </main>
 </div>
 
+<dialog id="join" aria-labelledby="join-title"><form method="dialog" id="join-form" autocomplete="off">
+  <h2 id="join-title">Add a player</h2>
+  <p>Everyone who opens this page will see them. Already listed? Enter the same username to update your details.</p>
+  <label>Name<input name="name" maxlength="24" required autocapitalize="words"></label>
+  <label>Chess.com username<input name="chesscom" autocapitalize="none" spellcheck="false"></label>
+  <label>Lichess username (optional)<input name="lichess" autocapitalize="none" spellcheck="false"></label>
+  <label>Group passcode<input name="passcode" type="password" required autocomplete="off"></label>
+  <div class="err" role="alert"></div>
+  <div class="acts"><button class="btn" type="button" data-close>Cancel</button><button class="btn main" type="submit">Add player</button></div>
+</form></dialog>
+
+<dialog id="manage" aria-labelledby="manage-title"><form method="dialog" id="manage-form" autocomplete="off">
+  <h2 id="manage-title">Remove players</h2>
+  <label>Admin passcode<input name="passcode" type="password" autocomplete="off"></label>
+  <ul id="people"></ul>
+  <div class="err" role="alert"></div>
+  <div class="acts"><button class="btn main" type="button" data-close>Done</button></div>
+</form></dialog>
+
 <script>
-/* A clean copy of this page, taken before anything is drawn. The setup form fills it in for download. */
-const SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const GROUP_NAME = "Our chess ratings";
+let PLAYERS = []; /* { id, name, chesscom, lichess, color }, from the shared list in _worker.js */
 
 const MODES = ["rapid", "blitz", "bullet", "daily"];
 const cap = m => m[0].toUpperCase() + m.slice(1);
@@ -379,15 +377,15 @@ const remember = (s, u, v) => { try { localStorage.setItem(key(s, u), JSON.strin
 const recall = (s, u) => { try { return JSON.parse(localStorage.getItem(key(s, u))); } catch { return null; } };
 
 /* Each player keeps one color everywhere: badge, bars and comparison. */
-const color = i => i < 6 ? "var(--p" + i + ")" : "var(--px)";
-const paint = (node, i) => { node.style.setProperty("--c", color(i)); node.style.setProperty("--on", i < 2 ? "#FFF" : "#000"); return node; };
+const color = i => "var(--p" + (PLAYERS[i] ? PLAYERS[i].color : 0) + ")";
+const paint = (node, i) => { node.style.setProperty("--c", color(i)); node.style.setProperty("--on", [0, 1, 6].includes((PLAYERS[i] || {}).color) ? "#FFF" : "#000"); return node; };
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
 let state = {}, photos = {}, mode = "rapid", view = "ratings", pinned = null, hovered = null, site, sites, run = 0;
 /* Progress: the range shown, which preset made it, and one result per player for the current site, mode and range. */
-let span = "30", range = {}, prog = { key: null, rows: {} }, ratingsLoaded = Promise.resolve();
+let span = "30", range = {}, prog = { key: null, rows: {} }, ratingsLoaded = new Promise(() => {}); /* settles in loadAll */
 
 const entry = (i, s = site) => (state[s] || {})[i] || {};
 const stat = (i, m) => (entry(i).data || {})[m];
@@ -437,6 +435,7 @@ function drawTable(order, best) {
         return el("td", { className: (m === mode ? "on " : "") + (v !== null && v === best[m] ? "lead" : ""), textContent: v ?? (loading ? "…" : "–") }); }));
     row.dataset.i = i; return paint(row, i);
   });
+  $("all").classList.toggle("many", PLAYERS.length > 9);
   $("all").replaceChildren(cols, el("thead", {}, head), el("tbody", {}, ...rows));
 }
 
@@ -577,7 +576,8 @@ function render() {
   if (prog.key !== progKey() && $("progress").offsetParent) loadProgress();
 
   const a = +$("p1").value, b = +$("p2").value;
-  paint($("p1"), a); paint($("p2"), b);
+  const clash = a !== b && color(a) === color(b), tint = (node, who) => { paint(node, who); if (clash && who === b) node.style.setProperty("--c", "var(--ink)"); return node; };
+  tint($("p1"), a); tint($("p2"), b);
   $("duel").replaceChildren(...MODES.map(m => {
     const x = rating(a, m), y = rating(b, m), both = x !== null && y !== null, max = Math.max(x || 0, y || 0) || 1;
     const side = (v, o, left) => {
@@ -585,7 +585,7 @@ function render() {
       if (both && v > o) n[left ? "append" : "prepend"](el("em", { textContent: "+" + (v - o) }));
       return n;
     };
-    const bar = (v, who) => { const i = paint(el("i"), who); i.style.width = (v || 0) / max * 100 + "%"; return i; };
+    const bar = (v, who) => { const i = tint(el("i"), who); i.style.width = (v || 0) / max * 100 + "%"; return i; };
     const bars = el("div", { className: "bars" }, bar(x, a), bar(y, b)); bars.setAttribute("aria-hidden", "true");
     return el("div", {}, el("div", { className: "pair" }, side(x, y, true), el("span", { textContent: cap(m) }), side(y, x, false)), bars);
   }));
@@ -599,6 +599,8 @@ function applyPlayers() {
   sites = Object.keys(SITES).filter(s => PLAYERS.some(p => p[s]));
   if (!sites.length) sites = ["chesscom"];
   if (!sites.includes(site)) site = sites[0];
+  /* Show the last ratings this device saw straight away, then update them. */
+  for (const s of sites) PLAYERS.forEach((p, i) => { const old = p[s] && recall(s, p[s]); if (old) (state[s] = state[s] || {})[i] = { data: old }; });
   ["p1", "p2"].forEach((id, n) => {
     const old = $(id).value;
     $(id).replaceChildren(...PLAYERS.map((p, i) => el("option", { value: i, textContent: p.name })));
@@ -630,7 +632,7 @@ async function loadAll() {
   ready();
   if (me !== run) return;
   const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  $("status").textContent = !wanted ? "Usernames not added yet" : ok === wanted ? "Updated at " + time
+  $("status").textContent = ok === wanted ? "Updated at " + time
     : ok ? "Updated " + ok + " of " + wanted + " at " + time : "Couldn't update ratings";
   $("refresh").disabled = false;
   for (let i = 0; i < PLAYERS.length; i++) {
@@ -639,82 +641,92 @@ async function loadAll() {
   }
 }
 
-/* ---------- Setup form ---------- */
+/* ---------- The shared player list ---------- */
+const LIST = "players1";
+
+async function api(method, body) {
+  let r, d;
+  try { r = await fetch("/api/players", { method, headers: body && { "content-type": "application/json" }, body: body && JSON.stringify(body) }); d = await r.json(); }
+  catch { throw new Error("Couldn't reach the player list. Check your connection and try again."); }
+  if (!r.ok) throw new Error(d.error || "Something went wrong. Try again.");
+  return d;
+}
+
+/* Puts a list on the page. Returns false if it is the list already showing. */
+function useList(players) {
+  const now = JSON.stringify(players);
+  try { localStorage.setItem(LIST, now); } catch {}
+  if (now === JSON.stringify(PLAYERS)) return false;
+  PLAYERS = players; applyPlayers(); return true;
+}
+
+function show(problem) {
+  const none = !PLAYERS.length;
+  $("empty").hidden = !none; $("dash").hidden = $("now").hidden = none;
+  if (!none) return;
+  $("empty-title").textContent = problem ? "The player list didn\u2019t load" : "No players yet";
+  $("empty-text").textContent = problem || "Add the first player with their Chess.com or Lichess username and the group passcode.";
+  $("empty-add").hidden = !!problem; $("status").textContent = ""; $("refresh").disabled = false;
+}
+
+async function refresh() {
+  $("refresh").disabled = true; $("status").textContent = "Updating ratings";
+  ratingsLoaded = new Promise(() => {}); /* hold progress back until loadAll has the new list */
+  if (PLAYERS.length) render();
+  let problem = "";
+  try { useList((await api("GET")).players); } catch (e) { problem = e.message; }
+  show(problem);
+  if (PLAYERS.length) await loadAll();
+}
+
+/* ---------- Add and remove ---------- */
 const tidy = v => v.trim().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop().replace(/^@/, "");
+const join = $("join-form"), manage = $("manage-form");
+const say = (form, text) => form.querySelector(".err").textContent = text;
 
-function addRow(p = { name: "", chesscom: "", lichess: "" }) {
-  const box = (k, text) => el("label", {}, text, el("input", { name: k, value: p[k], autocapitalize: k === "name" ? "words" : "none", spellcheck: false, autocomplete: "off" }));
-  const row = el("fieldset", {}, box("name", "Name"), el("div", { className: "two" }, box("chesscom", "Chess.com username"), box("lichess", "Lichess (optional)")),
-    el("div", { className: "found" }), el("button", { type: "button", className: "drop", textContent: "Remove", onclick: () => row.remove() }));
-  row.prepend(el("legend", { className: "sr", textContent: p.name || "New player" }));
-  $("rows").append(row); return row;
-}
+function openJoin() { say(join, ""); $("join").showModal(); join.name.focus(); }
 
-function readForm() {
-  const rows = [...$("rows").children], list = [];
-  for (const r of rows) {
-    const p = {};
-    for (const x of r.querySelectorAll("input")) p[x.name] = x.value = x.name === "name" ? x.value.trim() : tidy(x.value);
-    if (!p.name) p.name = p.chesscom || p.lichess;
-    r.querySelector(".found").textContent = "";
-    if (p.name) list.push([p, r]);
-  }
-  return list;
-}
-
-async function check() {
-  const list = readForm();
-  if (!list.length) return false;
-  PLAYERS.splice(0, PLAYERS.length, ...list.map(x => x[0]));
-  applyPlayers(); $("dash").hidden = $("now").hidden = $("refresh").hidden = !PLAYERS.some(p => p.chesscom || p.lichess);
-  $("check").disabled = true; $("check").textContent = "Checking";
-  await loadAll();
-  $("check").disabled = false; $("check").textContent = "Check usernames";
-  list.forEach(([p, r], i) => {
-    const out = r.querySelector(".found"), lines = [];
-    let bad = false;
-    for (const s in SITES) {
-      if (!p[s]) continue;
-      const e = entry(i, s);
-      if (e.error) { bad = true; lines.push(e.error === "missing" ? SITES[s].label + " has no player called " + p[s] : "Couldn't reach " + SITES[s].label); }
-      else lines.push("Found on " + SITES[s].label);
+join.onsubmit = async e => {
+  e.preventDefault();
+  const f = join.elements, send = join.querySelector("[type=submit]");
+  const p = { name: f.name.value.trim(), chesscom: tidy(f.chesscom.value), lichess: tidy(f.lichess.value), passcode: f.passcode.value };
+  f.chesscom.value = p.chesscom; f.lichess.value = p.lichess;
+  if (!p.chesscom && !p.lichess) { say(join, "Enter a Chess.com or Lichess username."); f.chesscom.focus(); return; }
+  say(join, ""); send.disabled = true; send.textContent = "Checking";
+  try {
+    /* Make sure each account is real before it goes on everyone's page. */
+    for (const s in SITES) if (p[s]) {
+      try { remember(s, p[s], await SITES[s].load(p[s])); }
+      catch (x) { f[s].focus(); throw new Error(x.message === "missing" ? SITES[s].label + " has no player called " + p[s] + ". Check the spelling." : "Couldn't reach " + SITES[s].label + " to check that username. Try again."); }
     }
-    out.className = "found" + (bad ? " bad" : ""); out.textContent = lines.join(". ");
-  });
-  return true;
-}
+    const d = await api("POST", p);
+    useList(d.players); show("");
+    pinned = PLAYERS.findIndex(x => x.id === d.id);
+    if (pinned < 0) pinned = null;
+    join.reset(); $("join").close(); scrollTo({ top: 0 }); loadAll();
+  } catch (x) { say(join, x.message); }
+  send.disabled = false; send.textContent = "Add player";
+};
 
-function download() {
-  const list = readForm().map(x => x[0]);
-  if (!list.length) return;
-  const q = v => JSON.stringify(v).replace(/</g, "\\u003c");
-  const block = "/* PLAYERS START */\nconst PLAYERS = [\n" + list.map(p => "  { name: " + q(p.name) + ", chesscom: " + q(p.chesscom) + ", lichess: " + q(p.lichess) + " },").join("\n") + "\n];\n/* PLAYERS END */";
-  const html = SOURCE.replace(/\/\* PLAYERS START \*\/[\s\S]*?\/\* PLAYERS END \*\//, () => block);
-  const link = el("a", { href: URL.createObjectURL(new Blob([html], { type: "text/html" })), download: "index.html" });
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+function drawPeople() {
+  $("people").replaceChildren(...PLAYERS.map(p => el("li", {},
+    el("span", {}, p.name, el("small", { textContent: [p.chesscom, p.lichess && p.lichess + " on Lichess"].filter(Boolean).join(", ") })),
+    el("button", { type: "button", textContent: "Remove", onclick: async e => {
+      const b = e.target;
+      if (b.textContent === "Remove") { b.textContent = "Tap again to remove"; setTimeout(() => b.textContent = "Remove", 4000); return; }
+      say(manage, ""); b.disabled = true;
+      try { useList((await api("DELETE", { id: p.id, passcode: manage.passcode.value })).players); show(""); drawPeople(); if (PLAYERS.length) loadAll(); }
+      catch (x) { say(manage, x.message); b.disabled = false; b.textContent = "Remove"; }
+    } }))));
 }
-
-/* Reads the player list out of a page made earlier with this form. */
-async function reuse(file) {
-  const text = await file.text(), str = '("(?:[^"\\\\]|\\\\.)*")', found = [];
-  const block = (text.match(/const PLAYERS = \[[\s\S]*?\n\];/) || [""])[0];
-  for (const m of block.matchAll(new RegExp("name:\\s*" + str + ",\\s*chesscom:\\s*" + str + ",\\s*lichess:\\s*" + str, "g")))
-    found.push({ name: JSON.parse(m[1]), chesscom: JSON.parse(m[2]), lichess: JSON.parse(m[3]) });
-  if (!found.length) { $("reuse").textContent = "No players in that file. Choose another"; return; }
-  $("reuse").textContent = "Copy players from an earlier file";
-  $("rows").replaceChildren(); found.forEach(p => addRow(p)); check();
-}
-
-function showSetup() {
-  const none = !PLAYERS.some(p => p.chesscom || p.lichess), need = none || location.hash === "#setup";
-  if (need && $("setup").hidden) { $("rows").replaceChildren(); PLAYERS.forEach(p => addRow(p)); }
-  $("setup").hidden = !need; $("dash").hidden = $("now").hidden = none; $("refresh").hidden = none;
-}
+/* Open the page with #manage at the end of the address to remove players. */
+function route() { if (location.hash === "#manage" && !$("manage").open) { drawPeople(); say(manage, ""); $("manage").showModal(); } }
+$("manage").onclose = () => { manage.reset(); history.replaceState(null, "", location.pathname); };
+manage.onsubmit = e => e.preventDefault();
 
 document.title = $("title").textContent = GROUP_NAME;
 $("p1").onchange = $("p2").onchange = render;
-$("refresh").onclick = loadAll;
+$("refresh").onclick = refresh;
 $("from").onchange = $("to").onchange = () => {
   let { value: a } = $("from"), { value: b } = $("to");
   if (!a || !b) return;
@@ -722,6 +734,8 @@ $("from").onchange = $("to").onchange = () => {
   range = { from: a, to: b }; span = null; render();
 };
 setSpan(span);
+$("add").onclick = $("empty-add").onclick = openJoin;
+for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => b.closest("dialog").close();
 const rowAt = e => { const tr = e.target.closest("tbody tr"); return tr ? +tr.dataset.i : null; };
 const hover = i => { if (i !== hovered) { hovered = i; drawTop(); } };
 /* Hover is for a mouse only. A finger goes straight to the tap below. */
@@ -734,15 +748,10 @@ $("all").onclick = e => {
   if ($("who").getBoundingClientRect().top < 0) $("who").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 };
 $("back").onclick = () => { const i = pinned; pinned = null; drawTop(); $("all").querySelector('tr[data-i="' + i + '"] button').focus({ preventScroll: true }); };
-$("add").onclick = () => addRow().querySelector("input").focus();
-$("reuse").onclick = () => $("old").click();
-$("old").onchange = e => { if (e.target.files[0]) reuse(e.target.files[0]); e.target.value = ""; };
-$("setup").onsubmit = e => { e.preventDefault(); check(); };
-$("save").onclick = download;
-addEventListener("hashchange", showSetup);
-applyPlayers();
-showSetup();
-loadAll();
+addEventListener("hashchange", route);
+try { PLAYERS = JSON.parse(localStorage.getItem(LIST)) || []; } catch {}
+applyPlayers(); show(""); $("empty").hidden = true;
+refresh().then(route);
 </script>
 </body>
 </html>
